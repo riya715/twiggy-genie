@@ -5,7 +5,7 @@ from app.routes.auth_routes import router as auth_router
 from app.models import User
 from app.routes.dish_routes import router as dish_router
 from fastapi import FastAPI
-
+from fastapi import Header
 from app.database import Base, engine
 from app.models import Restaurant, Dish
 from app.routes.restaurant_routes import router as restaurant_router
@@ -51,3 +51,45 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+@app.post("/admin/seed")
+def seed_remote_database(x_seed_secret: str = Header(...)):
+    import os
+    import json
+    from pathlib import Path
+    from fastapi import HTTPException
+    from app.database import SessionLocal
+    from app.models import Restaurant, Dish
+
+    expected_secret = os.getenv("SEED_SECRET")
+
+    if not expected_secret or x_seed_secret != expected_secret:
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    db = SessionLocal()
+
+    try:
+        if db.query(Restaurant).first():
+            return {"message": "Database already seeded"}
+
+        dataset = Path(__file__).resolve().parents[2] / "dataset"
+
+        with open(dataset / "restaurants.json") as f:
+            restaurants = json.load(f)
+
+        with open(dataset / "dishes.json") as f:
+            dishes = json.load(f)
+
+        db.add_all([Restaurant(**r) for r in restaurants])
+        db.add_all([Dish(**d) for d in dishes])
+        db.commit()
+
+        return {
+            "restaurants_imported": len(restaurants),
+            "dishes_imported": len(dishes)
+        }
+
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
