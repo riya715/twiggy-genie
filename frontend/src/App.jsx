@@ -60,7 +60,7 @@ export default function App() {
       try {
         const token = localStorage.getItem("twiggy_token");
 
-        const response = await axios.get(`${API_URL}/api/restaurants`, {
+        const response = await axios.get(`${API_URL}/restaurants/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
