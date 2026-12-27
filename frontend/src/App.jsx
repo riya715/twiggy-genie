@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 
-const API_URL = "https://twiggy-genie-backend.onrender.com";
+const API_URL = "https://twiggy-genie-backend-2i44.onrender.com";
 
 const categories = [
   "All",
