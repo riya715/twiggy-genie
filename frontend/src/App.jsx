@@ -58,7 +58,13 @@ export default function App() {
   useEffect(() => {
     async function fetchRestaurants() {
       try {
-        const response = await axios.get(`${API_URL}/restaurants/`);
+        const token = localStorage.getItem("twiggy_token");
+
+        const response = await axios.get(`${API_URL}/api/restaurants`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         setRestaurants(response.data);
       } catch (err) {
         console.error(err);
